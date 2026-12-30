@@ -4,213 +4,112 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Сплит Каталог</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    :root {
-      --bg: #0b0d12;
-      --card: #141821;
-      --card-2: #1b202c;
-      --text: #f3f5f8;
-      --muted: #8e96a6;
-      --accent: #f5a623;
-      --accent-2: #2b7fff;
-      --green: #22c55e;
-      --border: rgba(255,255,255,0.08);
-    }
+    :root { --bg: #0b0d12; --card: #141821; --card-2: #1b202c; --text: #f3f5f8; --muted: #8e96a6; --accent-2: #2b7fff; --green: #22c55e; --border: rgba(255,255,255,0.08); }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
-      margin: 0;
-      padding: 14px 14px 96px;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-    }
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-    .pill {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 7px 12px;
-      font-size: 13px;
-      font-weight: 600;
-    }
-    .tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    .tab {
-      border: 0;
-      border-radius: 12px;
-      padding: 11px;
-      font-weight: 700;
-      font-size: 14px;
-      cursor: pointer;
-      background: var(--card);
-      color: var(--text);
-    }
+    html, body { margin: 0; padding: 0; min-height: 100vh; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); overflow-x: hidden; }
+    body { padding: 14px 14px 96px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .pill { background: var(--card); border: 1px solid var(--border); border-radius: 999px; padding: 7px 12px; font-size: 13px; font-weight: 600; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .tab { border: 0; border-radius: 12px; padding: 11px; font-weight: 700; font-size: 14px; cursor: pointer; background: var(--card); color: var(--text); }
     .tab.active.split { background: linear-gradient(135deg, #f7b733, #f09319); color: #111; }
     .tab.active.wb { background: #6b21a8; color: #fff; }
-    .row-scroll {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 8px;
-      margin-bottom: 8px;
-      scrollbar-width: none;
-    }
+    .row-scroll { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; scrollbar-width: none; }
     .row-scroll::-webkit-scrollbar { display: none; }
-    .chip {
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      border-radius: 999px;
-      padding: 7px 12px;
-      font-size: 12px;
-      white-space: nowrap;
-      cursor: pointer;
-    }
+    .chip { border: 1px solid var(--border); background: var(--card); color: var(--text); border-radius: 999px; padding: 7px 12px; font-size: 12px; white-space: nowrap; cursor: pointer; }
     .chip.active { background: var(--accent-2); border-color: transparent; color: #fff; font-weight: 600; }
-    .search {
-      width: 100%;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 11px 13px;
-      color: var(--text);
-      font-size: 14px;
-      margin-bottom: 10px;
-      outline: none;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    }
-    .thumb-wrap {
-      position: relative;
-      background: var(--card-2);
-      height: 142px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 10px;
-    }
+    .search { width: 100%; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 11px 13px; color: var(--text); font-size: 14px; margin-bottom: 10px; outline: none; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+    .thumb-wrap { position: relative; background: var(--card-2); height: 142px; display: flex; align-items: center; justify-content: center; padding: 10px; }
     .thumb-wrap img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px; }
-    .add-btn {
-      position: absolute;
-      right: 8px;
-      bottom: 8px;
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      border: 0;
-      background: rgba(20,24,33,0.92);
-      color: #fff;
-      font-size: 20px;
-      cursor: pointer;
-      border: 1px solid rgba(255,255,255,0.2);
-    }
+    .add-btn { position: absolute; right: 8px; bottom: 8px; width: 34px; height: 34px; border-radius: 50%; background: rgba(20,24,33,0.92); color: #fff; font-size: 20px; line-height: 1; cursor: pointer; border: 1px solid rgba(255,255,255,0.2); z-index: 2; }
     .card-body { padding: 10px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
     .title { font-size: 13px; font-weight: 700; line-height: 1.25; }
-    .meta { font-size: 11px; color: var(--muted); }
-    .old-price { font-size: 11px; color: var(--muted); }
+    .meta, .old-price { font-size: 11px; color: var(--muted); }
     .deposit-label { font-size: 11px; color: var(--green); font-weight: 600; }
     .deposit { font-size: 16px; font-weight: 800; color: var(--green); }
     .badge { font-size: 11px; color: #cbd5e1; background: rgba(255,255,255,0.06); padding: 4px 7px; border-radius: 8px; }
-    .dock {
-      position: fixed;
-      left: 14px;
-      right: 14px;
-      bottom: 14px;
-      background: rgba(24, 29, 40, 0.94);
-      backdrop-filter: blur(14px);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 8px 12px;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      z-index: 20;
-    }
-    .dock button {
-      border: 0;
-      border-radius: 14px;
-      padding: 10px;
-      background: transparent;
-      color: var(--text);
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-    }
+    .dock { position: fixed; left: 14px; right: 14px; bottom: 14px; background: rgba(24, 29, 40, 0.94); border: 1px solid var(--border); border-radius: 20px; padding: 8px 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; z-index: 50; }
+    .dock button { border: 0; border-radius: 14px; padding: 10px; background: transparent; color: var(--text); font-weight: 700; font-size: 13px; cursor: pointer; }
     .dock button.active { background: rgba(255,255,255,0.12); }
-    .cart-panel {
-      display: none;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 14px;
-      margin-top: 8px;
-    }
+    .cart-panel { display: none; background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 14px; margin-top: 8px; }
     .cart-panel.open { display: block; }
-    .cart-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 0;
-      border-bottom: 1px solid var(--border);
-    }
+    .cart-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--border); }
     .qty-controls { display: flex; align-items: center; gap: 6px; }
-    .qty-controls button {
-      width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--border);
-      background: var(--card-2); color: #fff; cursor: pointer;
-    }
-    .checkout-btn {
-      width: 100%;
-      margin-top: 12px;
-      padding: 13px;
-      border: 0;
-      border-radius: 14px;
-      background: var(--green);
-      color: #08130c;
-      font-weight: 800;
-      font-size: 15px;
-      cursor: pointer;
-    }
+    .qty-controls button { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--border); background: var(--card-2); color: #fff; font-size: 16px; cursor: pointer; }
+    .checkout-btn { width: 100%; margin-top: 12px; padding: 13px; border: 0; border-radius: 14px; background: var(--green); color: #08130c; font-weight: 800; font-size: 15px; cursor: pointer; }
   </style>
 </head>
 <body>
-  <div class="topbar">
-    <div class="pill">Лимит: ₽0</div>
-    <div class="pill" id="cartCounter">Корзина: 0</div>
-  </div>
-
-  <div class="tabs">
-    <button class="tab active split" data-source="split">Сплит <span id="cntSplit">2</span></button>
-    <button class="tab wb" data-source="wb">Wildberries <span id="cntWb">0</span></button>
-  </div>
-
-  <div class="row-scroll" id="limitChips">
-    <button class="chip active" data-limit="all">Все лимиты</button>
-    <button class="chip" data-limit="50">50к</button>
-    <button class="chip" data-limit="100">100к</button>
-    <button class="chip" data-limit="120">120к</button>
-    <button class="chip" data-limit="150">150к</button>
-  </div>
-
-  <input
+  <div class="topbar"><div class="pill">Лимит: ₽0</div><div class="pill" id="cartCounter">Корзина: 0</div></div>
+  <div class="tabs"><button type="button" class="tab active split" data-source="split">Сплит 2</button><button type="button" class="tab wb" data-source="wb">Wildberries 0</button></div>
+  <div class="row-scroll" id="limitChips"><button type="button" class="chip active" data-limit="all">Все лимиты</button><button type="button" class="chip" data-limit="50">50к</button><button type="button" class="chip" data-limit="100">100к</button><button type="button" class="chip" data-limit="120">120к</button><button type="button" class="chip" data-limit="150">150к</button></div>
+  <input class="search" id="searchInput" type="text" placeholder="Найти iPhone 18, 17, PS5, Dyson, AirPods..." />
+  <div class="row-scroll" id="catChips"><button type="button" class="chip active" data-cat="all">Все</button><button type="button" class="chip" data-cat="games">Игры и ПК</button><button type="button" class="chip" data-cat="iphone">iPhone</button><button type="button" class="chip" data-cat="audio">Наушники</button></div>
+  <div class="grid" id="catalogGrid"></div>
+  <div class="cart-panel" id="cartPanel"><h3 style="margin:0 0 8px;">Корзина</h3><div id="cartItems"></div><div style="display:flex;justify-content:space-between;margin-top:12px;font-weight:800;"><span>Взнос к оплате:</span><span id="cartTotal">0 ₽</span></div><button type="button" class="checkout-btn" id="checkoutBtn">Оформить заказ</button></div>
+  <div class="dock"><button type="button" class="active" id="navCatalog">Каталог</button><button type="button" id="navCart">Корзина (0)</button></div>
+  <script src="https://telegram.org" defer></script>
+  <script>
+    var PRODUCTS = [
+      { id: "switch2", source: "split", limit: 100, cat: "games", title: "Nintendo Switch 2 (2025) 256 ГБ", meta: "Black · 4K", marketPrice: 57662, deposit: 10000, badge: "Сплит 100к · 10%", img: "https://placehold.co" },
+      { id: "msi272qp", source: "split", limit: 50, cat: "games", title: "Монитор игровой MSI MAG 272QP QD-OLED 27\" 240 Гц", meta: "2560x1440 · QD-OLED", marketPrice: 38580, deposit: 9645, badge: "Сплит 50к · 1/4", img: "https://placehold.co" }
+    ];
+    var state = { source: "split", limit: "all", cat: "all", q: "", cart: {} };
+    function getTg() { return window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null; }
+    function renderCatalog() {
+      var grid = document.getElementById("catalogGrid");
+      var list = PRODUCTS.filter(function(p) {
+        return p.source === state.source && (state.limit === "all" || p.limit === Number(state.limit)) && (state.cat === "all" || p.cat === state.cat) && (!state.q || p.title.toLowerCase().indexOf(state.q.toLowerCase()) !== -1);
+      });
+      if (!list.length) { grid.innerHTML = '<div style="grid-column:1/-1;color:var(--muted);padding:20px;text-align:center;">Ничего не найдено</div>'; return; }
+      grid.innerHTML = list.map(function(p) {
+        return '<div class="card"><div class="thumb-wrap"><img src="' + p.img + '" alt="" /><button type="button" class="add-btn" data-add="' + p.id + '">+</button></div><div class="card-body"><div class="title">' + p.title + '</div><div class="meta">' + p.meta + '</div><div class="old-price">Цена на Маркете: ' + p.marketPrice.toLocaleString("ru-RU") + ' ₽</div><div class="deposit-label">Взнос для заказа:</div><div class="deposit">' + p.deposit.toLocaleString("ru-RU") + ' ₽</div><div class="badge">' + p.badge + '</div></div></div>';
+      }).join("");
+    }
+    function updateCartUI() {
+      var entries = Object.entries(state.cart);
+      var count = entries.reduce(function(s, x) { return s + x[1]; }, 0);
+      document.getElementById("cartCounter").textContent = "Корзина: " + count;
+      document.getElementById("navCart").textContent = "Корзина (" + count + ")";
+      var itemsEl = document.getElementById("cartItems"), total = 0;
+      if (!entries.length) { itemsEl.innerHTML = '<div style="color:var(--muted);padding:10px 0;">Корзина пуста</div>'; }
+      else {
+        itemsEl.innerHTML = entries.map(function(e) {
+          var p = PRODUCTS.find(function(x) { return x.id === e[0]; });
+          total += p.deposit * e[1];
+          return '<div class="cart-item"><div><div style="font-size:13px;font-weight:700;">' + p.title + '</div><div style="font-size:12px;color:var(--green);">' + (p.deposit * e[1]).toLocaleString("ru-RU") + ' ₽</div></div><div class="qty-controls"><button type="button" data-dec="' + e[0] + '">−</button><span>' + e[1] + '</span><button type="button" data-inc="' + e[0] + '">+</button></div></div>';
+        }).join("");
+      }
+      document.getElementById("cartTotal").textContent = total.toLocaleString("ru-RU") + " ₽";
+    }
+    document.addEventListener("click", function(e) {
+      var t = e.target.closest(".tab");
+      if (t) { document.querySelectorAll(".tab").forEach(function(b) { b.classList.remove("active"); }); t.classList.add("active"); state.source = t.getAttribute("data-source"); renderCatalog(); return; }
+      var l = e.target.closest("#limitChips .chip");
+      if (l) { document.querySelectorAll("#limitChips .chip").forEach(function(b) { b.classList.remove("active"); }); l.classList.add("active"); state.limit = l.getAttribute("data-limit"); renderCatalog(); return; }
+      var c = e.target.closest("#catChips .chip");
+      if (c) { document.querySelectorAll("#catChips .chip").forEach(function(b) { b.classList.remove("active"); }); c.classList.add("active"); state.cat = c.getAttribute("data-cat"); renderCatalog(); return; }
+      var a = e.target.closest("[data-add]");
+      if (a) { var id = a.getAttribute("data-add"); state.cart[id] = (state.cart[id] || 0) + 1; updateCartUI(); var tg = getTg(); if (tg && tg.HapticFeedback) { try { tg.HapticFeedback.impactOccurred("light"); } catch (err) {} } return; }
+      var d = e.target.closest("[data-dec]");
+      if (d) { var did = d.getAttribute("data-dec"); if (state.cart[did] > 1) state.cart[did]--; else delete state.cart[did]; updateCartUI(); return; }
+      var i = e.target.closest("[data-inc]");
+      if (i) { var iid = i.getAttribute("data-inc"); state.cart[iid] = (state.cart[iid] || 0) + 1; updateCartUI(); }
+    });
+    document.getElementById("searchInput").addEventListener("input", function(e) { state.q = e.target.value; renderCatalog(); });
+    document.getElementById("navCatalog").addEventListener("click", function() { document.getElementById("catalogGrid").style.display = "grid"; document.getElementById("cartPanel").classList.remove("open"); document.getElementById("navCatalog").classList.add("active"); document.getElementById("navCart").classList.remove("active"); });
+    document.getElementById("navCart").addEventListener("click", function() { document.getElementById("catalogGrid").style.display = "none"; document.getElementById("cartPanel").classList.add("open"); document.getElementById("navCart").classList.add("active"); document.getElementById("navCatalog").classList.remove("active"); });
+    document.getElementById("checkoutBtn").addEventListener("click", function() {
+      var items = Object.entries(state.cart).map(function(e) { var p = PRODUCTS.find(function(x) { return x.id === e[0]; }); return { id: e[0], name: p.title, qty: e[1], price: p.deposit }; });
+      if (!items.length) return;
+      var payload = JSON.stringify({ items: items, total: items.reduce(function(s, x) { return s + x.price * x.qty; }, 0) });
+      var tg = getTg();
+      if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) { tg.sendData(payload); } else { alert("Заказ сформирован:\n" + payload); }
+    });
+    document.addEventListener("DOMContentLoaded", function() { renderCatalog(); updateCartUI(); var tg = getTg(); if (tg) { try { tg.ready(); tg.expand(); } catch (e) {} } });
+  </script>
+</body>
+</html>
