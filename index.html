@@ -1,139 +1,42 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Сплит Каталог</title>
-  <style>
-    :root { --bg: #0b0d12; --card: #141821; --card-2: #1b202c; --text: #f3f5f8; --muted: #8e96a6; --accent-2: #2b7fff; --green: #22c55e; --border: rgba(255,255,255,0.08); }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body { margin: 0; padding: 14px 14px 96px; font-family: -apple-system, sans-serif; background: var(--bg); color: var(--text); }
-    .topbar { display: flex; justify-content: space-between; margin-bottom: 12px; }
-    .pill { background: var(--card); border: 1px solid var(--border); border-radius: 999px; padding: 7px 12px; font-size: 13px; font-weight: 600; }
-    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
-    .tab { border: 0; border-radius: 12px; padding: 11px; font-weight: 700; font-size: 14px; background: #141821; color: #fff; }
-    .tab.active.split { background: #f5a623; color: #111; }
-    .tab.active.wb { background: #6b21a8; color: #fff; }
-    .row-scroll { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; }
-    .chip { border: 1px solid var(--border); background: var(--card); color: #fff; border-radius: 999px; padding: 7px 12px; font-size: 12px; white-space: nowrap; }
-    .chip.active { background: var(--accent-2); border-color: transparent; font-weight: 600; }
-    .search { width: 100%; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 11px 13px; color: #fff; font-size: 14px; margin-bottom: 10px; outline: none; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
-    .thumb-wrap { position: relative; background: var(--card-2); height: 142px; display: flex; align-items: center; justify-content: center; padding: 10px; }
-    .thumb-wrap img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px; }
-    .add-btn { position: absolute; right: 8px; bottom: 8px; width: 34px; height: 34px; border-radius: 50%; background: #141821; color: #fff; font-size: 20px; border: 1px solid rgba(255,255,255,0.2); z-index: 2; }
-    .card-body { padding: 10px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
-    .title { font-size: 13px; font-weight: 700; }
-    .meta, .old-price { font-size: 11px; color: var(--muted); }
-    .deposit-label { font-size: 11px; color: var(--green); font-weight: 600; }
-    .deposit { font-size: 16px; font-weight: 800; color: var(--green); }
-    .badge { font-size: 11px; color: #cbd5e1; background: rgba(255,255,255,0.06); padding: 4px 7px; border-radius: 8px; }
-    .dock { position: fixed; left: 14px; right: 14px; bottom: 14px; background: #181d28; border: 1px solid var(--border); border-radius: 20px; padding: 8px 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; z-index: 40; }
-    .dock button { border: 0; border-radius: 14px; padding: 10px; background: transparent; color: #fff; font-weight: 700; font-size: 13px; }
-    .dock button.active { background: rgba(255,255,255,0.12); }
-    .cart-panel { display: none; background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 14px; margin-top: 8px; }
-    .cart-panel.open { display: block; }
-    .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
-    .qty-controls { display: flex; align-items: center; gap: 6px; }
-    .qty-controls button { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--border); background: var(--card-2); color: #fff; }
-    .checkout-btn { width: 100%; margin-top: 12px; padding: 13px; border: 0; border-radius: 14px; background: var(--green); color: #08130c; font-weight: 800; font-size: 15px; }
-    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.8); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
-    .modal-bg.open { display: flex; }
-    .modal-box { width: 100%; max-width: 390px; background: #14171f; border: 1px solid rgba(255,255,255,0.12); border-radius: 24px; padding: 18px; position: relative; }
-    .m-close { position: absolute; top: 14px; right: 14px; width: 32px; height: 32px; border-radius: 50%; border: 0; background: rgba(255,255,255,0.1); color: #fff; font-size: 16px; }
-    .m-top { display: flex; gap: 14px; align-items: center; padding-right: 30px; }
-    .m-img { width: 80px; height: 90px; background: #fff; border-radius: 14px; padding: 6px; object-fit: contain; }
-    .m-title { font-size: 17px; font-weight: 800; }
-    .m-sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
-    .m-hr { height: 1px; background: var(--border); margin: 14px 0; }
-    .m-cap { font-size: 11px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
-    .m-price { font-size: 30px; font-weight: 800; margin: 4px 0 12px; }
-    .m-row { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 8px; }
-    .m-limits { display: flex; gap: 6px; margin: 12px 0 16px; }
-    .m-lim { flex: 1; text-align: center; padding: 7px 0; border-radius: 999px; font-size: 12px; background: rgba(255,255,255,0.05); border: 1px solid var(--border); }
-    .m-lim.on { border-color: #fff; background: rgba(255,255,255,0.15); font-weight: 700; }
-    .m-cta { width: 100%; padding: 14px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.15); background: #1d222e; color: #fff; font-size: 15px; font-weight: 700; }
-  </style>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Сплит Каталог</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;padding:14px 14px 90px;font-family:-apple-system,sans-serif;background:#0b0d12;color:#f3f5f8}
+.top,.row{display:flex;gap:8px;margin-bottom:10px}.top{justify-content:space-between}.row{overflow-x:auto}.pill{background:#141821;border:1px solid #262c3a;border-radius:20px;padding:7px 12px;font-size:13px;font-weight:600}
+.tabs,.dock{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tabs{margin-bottom:10px}.tab,.dock button{border:0;border-radius:12px;padding:11px;font-weight:700;font-size:14px;background:#141821;color:#fff}
+.tab.on.sp{background:#f5a623;color:#111}.tab.on.wb{background:#6b21a8}.chip{border:1px solid #262c3a;background:#141821;color:#fff;border-radius:20px;padding:7px 12px;font-size:12px;white-space:nowrap}.chip.on{background:#2b7fff;border-color:#2b7fff}
+.srch{width:100%;background:#141821;border:1px solid #262c3a;border-radius:12px;padding:11px;color:#fff;font-size:14px;margin-bottom:10px;outline:0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{background:#141821;border:1px solid #262c3a;border-radius:16px;overflow:hidden;display:flex;flex-direction:column}.tw{position:relative;background:#1b202c;height:140px;display:flex;align-items:center;justify-content:center;padding:10px}
+.tw img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px}.add{position:absolute;right:8px;bottom:8px;width:34px;height:34px;border-radius:50%;background:#141821;color:#fff;font-size:20px;border:1px solid #3a4254}
+.cb{padding:10px;display:flex;flex-direction:column;gap:5px;flex:1}.grn{color:#22c55e;font-weight:800}.mut{color:#8e96a6;font-size:11px}.bdg{font-size:11px;background:#1f2533;padding:4px 7px;border-radius:8px}
+.dock{position:fixed;left:14px;right:14px;bottom:14px;background:#181d28;border:1px solid #262c3a;border-radius:18px;padding:8px;z-index:40}.dock button.on{background:#2a3142}
+.cart{display:none;background:#141821;border:1px solid #262c3a;border-radius:18px;padding:14px}.cart.open{display:block}.ci{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #262c3a}
+.qc{display:flex;align-items:center;gap:6px}.qc button{width:28px;height:28px;border-radius:8px;border:1px solid #262c3a;background:#1b202c;color:#fff}.chk{width:100%;margin-top:12px;padding:13px;border:0;border-radius:14px;background:#22c55e;color:#08130c;font-weight:800;font-size:15px}
+.mbg{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;padding:16px;z-index:100}.mbg.open{display:flex}.mbox{width:100%;max-width:390px;background:#14171f;border:1px solid #2e3545;border-radius:24px;padding:18px;position:relative}
+.mcls{position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:50%;border:0;background:#252a37;color:#fff}.mtop{display:flex;gap:14px;align-items:center;padding-right:30px}.mimg{width:80px;height:90px;background:#fff;border-radius:14px;padding:6px;object-fit:contain}
+.mrow{display:flex;justify-content:space-between;font-size:13px;margin:8px 0}.mlim{display:flex;gap:6px;margin:12px 0 16px}.mlim div{flex:1;text-align:center;padding:7px 0;border-radius:20px;font-size:12px;background:#1c212c;border:1px solid #2e3545}.mlim div.on{border-color:#fff;font-weight:700}
+.snow{position:fixed;inset:0;pointer-events:none;z-index:9999;overflow:hidden}.flk{position:absolute;top:-15px;color:#fff;animation:fl linear forwards}@keyframes fl{to{transform:translateY(105vh) rotate(360deg)}}
+</style>
 </head>
 <body>
-  <div class="topbar"><div class="pill">Лимит: ₽0</div><div class="pill" id="cartCounter">Корзина: 0</div></div>
-  <div class="tabs"><button type="button" class="tab active split" data-source="split">Сплит 2</button><button type="button" class="tab wb" data-source="wb">Wildberries 0</button></div>
-  <div class="row-scroll" id="limitChips"><button type="button" class="chip active" data-limit="all">Все лимиты</button><button type="button" class="chip" data-limit="50">50к</button><button type="button" class="chip" data-limit="100">100к</button><button type="button" class="chip" data-limit="120">120к</button><button type="button" class="chip" data-limit="150">150к</button></div>
-  <input class="search" id="searchInput" type="text" placeholder="Найти iPhone 18, 17, PS5, Dyson..." />
-  <div class="row-scroll" id="catChips"><button type="button" class="chip active" data-cat="all">Все</button><button type="button" class="chip" data-cat="games">Игры и ПК</button><button type="button" class="chip" data-cat="iphone">iPhone</button><button type="button" class="chip" data-cat="audio">Наушники</button></div>
-  <div class="grid" id="catalogGrid"></div>
-  <div class="cart-panel" id="cartPanel"><h3 style="margin:0 0 8px;">Корзина</h3><div id="cartItems"></div><div style="display:flex;justify-content:space-between;margin-top:12px;font-weight:800;"><span>Взнос к оплате:</span><span id="cartTotal">0 ₽</span></div><button type="button" class="checkout-btn" id="checkoutBtn">Оформить заказ</button></div>
-  <div class="dock"><button type="button" class="active" id="navCatalog">Каталог</button><button type="button" id="navCart">Корзина (0)</button></div>
-  <div class="modal-bg" id="productModal">
-    <div class="modal-box">
-      <button type="button" class="m-close" id="mClose">✕</button>
-      <div class="m-top"><img class="m-img" id="mImg" src="" alt="" /><div><div style="font-size:12px;color:#f5a623;font-weight:700;margin-bottom:4px;" id="mSource">Яндекс Сплит</div><div class="m-title" id="mTitle"></div><div class="m-sub" id="mSub"></div></div></div>
-      <div class="m-hr"></div>
-      <div class="m-cap">Взнос для заказа</div><div class="m-price" id="mDeposit"></div>
-      <div class="m-row"><span style="color:var(--muted)">Цена на Маркете</span><b id="mMarket"></b></div>
-      <div class="m-row"><span style="color:var(--muted)">Условия сплита</span><b id="mTerms"></b></div>
-      <div class="m-hr"></div>
-      <div class="m-row" style="margin:0"><b>Выкупить готовый аккаунт</b><span style="color:var(--muted)">Баланс: 0 ₽</span></div>
-      <div class="m-limits" id="mLimits"><div class="m-lim" data-v="50">50k</div><div class="m-lim" data-v="100">100k</div><div class="m-lim" data-v="120">120k</div><div class="m-lim" data-v="150">150k</div><div class="m-lim" data-v="200">200k</div></div>
-      <button type="button" class="m-cta" id="mActionBtn">Добавить в корзину →</button>
-    </div>
-  </div>
-  <script>
-    var PRODUCTS = [
-      { id: "switch2", source: "split", limit: 100, cat: "games", title: "Nintendo Switch 2 (2025) 256 ГБ", meta: "Black · 4K", marketPrice: 57662, deposit: 10000, badge: "Сплит 100к · 10%", terms: "10% · лимит 100к", img: "IMG_0714.jpeg" },
-      { id: "msi272qp", source: "split", limit: 50, cat: "games", title: "Монитор игровой MSI MAG 272QP QD-OLED 27\" 240 Гц", meta: "2560x1440 · QD-OLED", marketPrice: 38580, deposit: 9645, badge: "Сплит 50к · 1/4", terms: "25% · лимит 50к", img: "IMG_0714.jpeg" }
-    ];
-    var state = { source: "split", limit: "all", cat: "all", q: "", cart: {}, activeId: null };
-    function openModal(id) {
-      var p = PRODUCTS.find(function(x) { return x.id === id; });
-      if (!p) return;
-      state.activeId = id;
-      document.getElementById("mImg").src = p.img;
-      document.getElementById("mSource").textContent = p.source === "split" ? "Яндекс Сплит" : "Wildberries";
-      document.getElementById("mTitle").textContent = p.title;
-      document.getElementById("mSub").textContent = p.meta;
-      document.getElementById("mDeposit").textContent = p.deposit.toLocaleString("ru-RU") + " ₽";
-      document.getElementById("mMarket").textContent = p.marketPrice.toLocaleString("ru-RU") + " ₽";
-      document.getElementById("mTerms").textContent = p.terms;
-      document.querySelectorAll("#mLimits .m-lim").forEach(function(el) { el.classList.toggle("on", Number(el.getAttribute("data-v")) === p.limit); });
-      document.getElementById("productModal").classList.add("open");
-    }
-    function renderCatalog() {
-      var grid = document.getElementById("catalogGrid");
-      var list = PRODUCTS.filter(function(p) { return p.source === state.source && (state.limit === "all" || p.limit === Number(state.limit)) && (state.cat === "all" || p.cat === state.cat) && (!state.q || p.title.toLowerCase().indexOf(state.q.toLowerCase()) !== -1); });
-      if (!list.length) { grid.innerHTML = '<div style="grid-column:1/-1;color:var(--muted);padding:20px;text-align:center;">Ничего не найдено</div>'; return; }
-      grid.innerHTML = list.map(function(p) {
-        return '<div class="card" data-open="' + p.id + '"><div class="thumb-wrap"><img src="' + p.img + '" alt="" /><button type="button" class="add-btn" data-add="' + p.id + '">+</button></div><div class="card-body"><div class="title">' + p.title + '</div><div class="meta">' + p.meta + '</div><div class="old-price">Цена на Маркете: ' + p.marketPrice.toLocaleString("ru-RU") + ' ₽</div><div class="deposit-label">Взнос для заказа:</div><div class="deposit">' + p.deposit.toLocaleString("ru-RU") + ' ₽</div><div class="badge">' + p.badge + '</div></div></div>';
-      }).join("");
-    }
-    function updateCartUI() {
-      var entries = Object.entries(state.cart), count = entries.reduce(function(s, x) { return s + x[1]; }, 0);
-      document.getElementById("cartCounter").textContent = "Корзина: " + count;
-      document.getElementById("navCart").textContent = "Корзина (" + count + ")";
-      var itemsEl = document.getElementById("cartItems"), total = 0;
-      if (!entries.length) { itemsEl.innerHTML = '<div style="color:var(--muted);padding:10px 0;">Корзина пуста</div>'; }
-      else { itemsEl.innerHTML = entries.map(function(e) { var p = PRODUCTS.find(function(x) { return x.id === e[0]; }); total += p.deposit * e[1]; return '<div class="cart-item"><div><div style="font-size:13px;font-weight:700;">' + p.title + '</div><div style="font-size:12px;color:var(--green);">' + (p.deposit * e[1]).toLocaleString("ru-RU") + ' ₽</div></div><div class="qty-controls"><button type="button" data-dec="' + e[0] + '">−</button><span>' + e[1] + '</span><button type="button" data-inc="' + e[0] + '">+</button></div></div>'; }).join(""); }
-      document.getElementById("cartTotal").textContent = total.toLocaleString("ru-RU") + " ₽";
-    }
-    document.addEventListener("click", function(e) {
-      var a = e.target.closest("[data-add]"); if (a) { e.stopPropagation(); var id = a.getAttribute("data-add"); state.cart[id] = (state.cart[id] || 0) + 1; updateCartUI(); return; }
-      var card = e.target.closest("[data-open]"); if (card) { openModal(card.getAttribute("data-open")); return; }
-      var t = e.target.closest(".tab"); if (t) { document.querySelectorAll(".tab").forEach(function(b) { b.classList.remove("active"); }); t.classList.add("active"); state.source = t.getAttribute("data-source"); renderCatalog(); return; }
-      var l = e.target.closest("#limitChips .chip"); if (l) { document.querySelectorAll("#limitChips .chip").forEach(function(b) { b.classList.remove("active"); }); l.classList.add("active"); state.limit = l.getAttribute("data-limit"); renderCatalog(); return; }
-      var c = e.target.closest("#catChips .chip"); if (c) { document.querySelectorAll("#catChips .chip").forEach(function(b) { b.classList.remove("active"); }); c.classList.add("active"); state.cat = c.getAttribute("data-cat"); renderCatalog(); return; }
-      var d = e.target.closest("[data-dec]"); if (d) { var did = d.getAttribute("data-dec"); if (state.cart[did] > 1) state.cart[did]--; else delete state.cart[did]; updateCartUI(); return; }
-      var i = e.target.closest("[data-inc]"); if (i) { var iid = i.getAttribute("data-inc"); state.cart[iid] = (state.cart[iid] || 0) + 1; updateCartUI(); }
-    });
-    document.getElementById("mClose").onclick = function() { document.getElementById("productModal").classList.remove("open"); };
-    document.getElementById("productModal").onclick = function(e) { if (e.target === this) this.classList.remove("open"); };
-    document.getElementById("mActionBtn").onclick = function() { if (state.activeId) { state.cart[state.activeId] = (state.cart[state.activeId] || 0) + 1; updateCartUI(); } document.getElementById("productModal").classList.remove("open"); };
-    document.getElementById("searchInput").oninput = function(e) { state.q = e.target.value; renderCatalog(); };
-    document.getElementById("navCatalog").onclick = function() { document.getElementById("catalogGrid").style.display = "grid"; document.getElementById("cartPanel").classList.remove("open"); document.getElementById("navCatalog").classList.add("active"); document.getElementById("navCart").classList.remove("active"); };
-    document.getElementById("navCart").onclick = function() { document.getElementById("catalogGrid").style.display = "none"; document.getElementById("cartPanel").classList.add("open"); document.getElementById("navCart").classList.add("active"); document.getElementById("navCatalog").classList.remove("active"); };
-    document.getElementById("checkoutBtn").onclick = function() { var items = Object.entries(state.cart).map(function(e) { var p = PRODUCTS.find(function(x) { return x.id === e[0]; }); return p.title + " x" + e[1]; }); if (items.length) alert("Заказ: " + items.join(", ")); };
-    renderCatalog(); updateCartUI();
-  </script>
+<div class="top"><div class="pill">Лимит: ₽0</div><div class="pill" id="cc">Корзина: 0</div></div>
+<div class="tabs"><button class="tab on sp" data-s="split">Сплит 2</button><button class="tab wb" data-s="wb">Wildberries 0</button></div>
+<div class="row" id="lc"><button class="chip on" data-l="all">Все лимиты</button><button class="chip" data-l="50">50к</button><button class="chip" data-l="100">100к</button><button class="chip" data-l="120">120к</button><button class="chip" data-l="150">150к</button></div>
+<input class="srch" id="si" placeholder="Найти iPhone 18, 17, PS5, Dyson...">
+<div class="row" id="cat"><button class="chip on" data-c="all">Все</button><button class="chip" data-c="games">Игры и ПК</button><button class="chip" data-c="iphone">iPhone</button><button class="chip" data-c="audio">Наушники</button></div>
+<div class="grid" id="cg"></div>
+<div class="cart" id="cp"><h3 style="margin:0 0 8px">Корзина</h3><div id="ci"></div><div style="display:flex;justify-content:space-between;margin-top:12px;font-weight:800"><span>Взнос к оплате:</span><span id="ct">0 ₽</span></div><button class="chk" id="cb">Оформить заказ</button></div>
+<div class="dock"><button class="on" id="nc">Каталог</button><button id="nk">Корзина (0)</button></div>
+<div class="mbg" id="pm"><div class="mbox"><button class="mcls" id="mc">✕</button><div class="mtop"><img class="mimg" id="mi"><div style="flex:1"><div style="font-size:12px;color:#f5a623;font-weight:700" id="ms"></div><div style="font-size:17px;font-weight:800" id="mt"></div><div class="mut" id="msub"></div></div></div><hr style="border:0;border-top:1px solid #262c3a;margin:14px 0"><div class="mut">ВЗНОС ДЛЯ ЗАКАЗА</div><div style="font-size:30px;font-weight:800;margin:4px 0 12px" id="md"></div><div class="mrow"><span class="mut">Цена на Маркете</span><b id="mm"></b></div><div class="mrow"><span class="mut">Условия сплита</span><b id="mtr"></b></div><hr style="border:0;border-top:1px solid #262c3a;margin:14px 0"><div class="mrow"><b>Выкупить готовый аккаунт</b><span class="mut">Баланс: 0 ₽</span></div><div class="mlim" id="ml"><div data-v="50">50k</div><div data-v="100">100k</div><div data-v="120">120k</div><div data-v="150">150k</div><div data-v="200">200k</div></div><button class="chk" style="background:#1d222e;color:#fff;border:1px solid #384152" id="ma">Добавить в корзину →</button></div></div>
+<script>
+var P=[{id:"sw2",s:"split",l:100,c:"games",t:"Nintendo Switch 2 (2025) 256 ГБ",m:"Black · 4K",mp:57662,d:10000,b:"Сплит 100к · 10%",tr:"10% · лимит 100к",img:"IMG_0714.jpeg"},{id:"msi",s:"split",l:50,c:"games",t:"Монитор игровой MSI MAG 272QP QD-OLED 27\" 240 Гц",m:"2560x1440 · QD-OLED",mp:38580,d:9645,b:"Сплит 50к · 1/4",tr:"25% · лимит 50к",img:"IMG_0714.jpeg"}],st={s:"split",l:"all",c:"all",q:"",cart:{},aid:null};
+function draw(){var g=document.getElementById("cg"),f=P.filter(function(p){return p.s===st.s&&(st.l==="all"||p.l==st.l)&&(st.c==="all"||p.c===st.c)&&(!st.q||p.t.toLowerCase().indexOf(st.q.toLowerCase())>-1)});g.innerHTML=f.length?f.map(function(p){return'<div class="card" data-o="'+p.id+'"><div class="tw"><img src="'+p.img+'"><button class="add" data-a="'+p.id+'">+</button></div><div class="cb"><b style="font-size:13px">'+p.t+'</b><span class="mut">'+p.m+'</span><span class="mut">Цена: '+p.mp.toLocaleString("ru-RU")+' ₽</span><span class="grn" style="font-size:11px">Взнос:</span><span class="grn" style="font-size:16px">'+p.d.toLocaleString("ru-RU")+' ₽</span><span class="bdg">'+p.b+'</span></div></div>'}).join(""):'<div style="grid-column:1/-1;text-align:center;padding:20px" class="mut">Ничего не найдено</div>'}
+function upd(){var e=Object.entries(st.cart),cnt=e.reduce(function(s,x){return s+x[1]},0),tot=0;document.getElementById("cc").textContent="Корзина: "+cnt;document.getElementById("nk").textContent="Корзина ("+cnt+")";document.getElementById("ci").innerHTML=e.length?e.map(function(x){var p=P.find(function(i){return i.id===x[0]});tot+=p.d*x[1];return'<div class="ci"><div><b style="font-size:13px">'+p.t+'</b><div class="grn" style="font-size:12px">'+(p.d*x[1]).toLocaleString("ru-RU")+' ₽</div></div><div class="qc"><button data-d="'+x[0]+'">−</button><span>'+x[1]+'</span><button data-i="'+x[0]+'">+</button></div></div>'}).join(""):'<div class="mut" style="padding:10px 0">Корзина пуста</div>';document.getElementById("ct").textContent=tot.toLocaleString("ru-RU")+" ₽"}
+document.addEventListener("click",function(e){var a=e.target.closest("[data-a]");if(a){e.stopPropagation();var id=a.getAttribute("data-a");st.cart[id]=(st.cart[id]||0)+1;upd();return}var o=e.target.closest("[data-o]");if(o){var p=P.find(function(x){return x.id===o.getAttribute("data-o")});st.aid=p.id;document.getElementById("mi").src=p.img;document.getElementById("ms").textContent=p.s==="split"?"Яндекс Сплит":"Wildberries";document.getElementById("mt").textContent=p.t;document.getElementById("msub").textContent=p.m;document.getElementById("md").textContent=p.d.toLocaleString("ru-RU")+" ₽";document.getElementById("mm").textContent=p.mp.toLocaleString("ru-RU")+" ₽";document.getElementById("mtr").textContent=p.tr;document.querySelectorAll("#ml div").forEach(function(el){el.classList.toggle("on",el.getAttribute("data-v")==p.l)});document.getElementById("pm").classList.add("open");return}var t=e.target.closest(".tab");if(t){document.querySelectorAll(".tab").forEach(function(b){b.classList.remove("on")});t.classList.add("on");st.s=t.getAttribute("data-s");draw();return}var l=e.target.closest("#lc .chip");if(l){document.querySelectorAll("#lc .chip").forEach(function(b){b.classList.remove("on")});l.classList.add("on");st.l=l.getAttribute("data-l");draw();return}var c=e.target.closest("#cat .chip");if(c){document.querySelectorAll("#cat .chip").forEach(function(b){b.classList.remove("on")});c.classList.add("on");st.c=c.getAttribute("data-c");draw();return}var d=e.target.closest("[data-d]");if(d){var did=d.getAttribute("data-d");if(st.cart[did]>1)st.cart[did]--;else delete st.cart[did];upd();return}var i=e.target.closest("[data-i]");if(i){var iid=i.getAttribute("data-i");st.cart[iid]=(st.cart[iid]||0)+1;upd()}});
+document.getElementById("mc").onclick=function(){document.getElementById("pm").classList.remove("open")};document.getElementById("ma").onclick=function(){if(st.aid){st.cart[st.aid]=(st.cart[st.aid]||0)+1;upd()}document.getElementById("pm").classList.remove("open")};document.getElementById("si").oninput=function(e){st.q=e.target.value;draw()};document.getElementById("nc").onclick=function(){document.getElementById("cg").style.display="grid";document.getElementById("cp").classList.remove("open");this.classList.add("on");document.getElementById("nk").classList.remove("on")};document.getElementById("nk").onclick=function(){document.getElementById("cg").style.display="none";document.getElementById("cp").classList.add("open");this.classList.add("on");document.getElementById("nc").classList.remove("on")};document.getElementById("cb").onclick=function(){var it=Object.entries(st.cart).map(function(x){return P.find(function(i){return i.id===x[0]}).t+" x"+x[1]});if(it.length)alert("Заказ: "+it.join(", "))};
+draw();upd();var sb=document.createElement("div");sb.className="snow";document.body.appendChild(sb);setInterval(function(){var f=document.createElement("div");f.className="flk";f.textContent="❄";f.style.left=Math.random()*100+"vw";f.style.fontSize=(Math.random()10+8)+"px";f.style.opacity=Math.random().6+.3;var dur=Math.random()4+4;f.style.animationDuration=dur+"s";sb.appendChild(f);setTimeout(function(){f.remove()},dur*1000)},350);
+</script>
 </body>
 </html>
-
